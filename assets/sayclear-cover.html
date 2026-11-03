@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;width:1600px;height:1000px;overflow:hidden}
+  .cover{
+    position:relative;width:1600px;height:1000px;
+    background:
+      radial-gradient(1100px 680px at 80% 16%, rgba(59,130,246,.16), transparent 62%),
+      radial-gradient(900px 620px at 14% 94%, rgba(217,178,124,.15), transparent 62%),
+      linear-gradient(155deg,#111318 0%,#0a0b0e 62%,#0e1015 100%);
+    font-family:"Microsoft YaHei",sans-serif;color:#e9ecf2;overflow:hidden;
+  }
+  .grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(233,236,242,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(233,236,242,.045) 1px, transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(circle at 58% 44%, rgba(0,0,0,.9), transparent 78%);
+    -webkit-mask-image:radial-gradient(circle at 58% 44%, rgba(0,0,0,.9), transparent 78%);
+  }
+  .big{
+    position:absolute;right:-46px;bottom:-178px;
+    font-family:"Times New Roman",serif;font-size:500px;line-height:1;
+    color:transparent;-webkit-text-stroke:1.5px rgba(233,236,242,.09);
+    letter-spacing:-.03em;user-select:none;
+  }
+  .frame{
+    position:absolute;left:96px;top:86px;right:96px;bottom:86px;
+    border:1px solid rgba(233,236,242,.13);
+  }
+  .label{
+    position:absolute;left:146px;top:150px;
+    display:flex;align-items:center;gap:16px;
+    font-size:20px;letter-spacing:.42em;color:#8fb4f0;
+  }
+  .label i{display:block;width:10px;height:10px;background:#3b82f6;border-radius:50%}
+  h1{
+    position:absolute;left:140px;top:296px;margin:0;
+    font-family:"Times New Roman",serif;font-style:italic;font-weight:400;
+    font-size:188px;line-height:.9;letter-spacing:-.03em;
+    background:linear-gradient(145deg,#f2f5fa 18%,#d9b27c 62%,#3b82f6 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .cn{
+    position:absolute;left:146px;top:512px;
+    font-family:"SimSun","Songti SC",serif;font-size:44px;letter-spacing:.16em;color:#e9ecf2;
+  }
+  .desc{
+    position:absolute;left:146px;top:600px;max-width:790px;
+    font-size:25px;line-height:1.9;color:#9aa1ae;letter-spacing:.02em;
+  }
+  .tags{
+    position:absolute;left:146px;top:748px;display:flex;gap:14px;flex-wrap:wrap;
+  }
+  .tags span{
+    padding:10px 24px;border:1px solid rgba(233,236,242,.22);border-radius:999px;
+    font-size:20px;color:#c4cad5;letter-spacing:.06em;
+  }
+  .side{
+    position:absolute;right:150px;top:296px;text-align:right;
+  }
+  .side .num{
+    font-family:"Times New Roman",serif;font-size:150px;line-height:1;color:transparent;
+    -webkit-text-stroke:1.6px rgba(217,178,124,.55);
+  }
+  .side .cap{
+    margin-top:18px;font-size:18px;letter-spacing:.34em;color:#7d8492;
+  }
+
+  /* 口语 → 提示词：这个工具唯一在做的事 */
+  .demo{
+    position:absolute;right:150px;top:520px;width:430px;
+    font-family:"Consolas","Microsoft YaHei",monospace;
+  }
+  .demo-row{
+    border:1px solid rgba(233,236,242,.16);border-radius:12px;
+    padding:18px 22px;background:rgba(10,12,16,.42);
+  }
+  .demo-row + .demo-row{margin-top:14px}
+  .demo-k{
+    display:block;font-family:"Microsoft YaHei",sans-serif;
+    font-size:13px;letter-spacing:.3em;color:#7d8492;margin-bottom:10px;
+  }
+  .demo-out{
+    font-size:17px;line-height:1.85;color:#b9c2d0;margin:0;
+  }
+  .demo-in{
+    font-size:17px;line-height:1.85;color:#8b93a1;margin:0;
+    text-decoration:line-through;text-decoration-color:rgba(194,82,63,.75);
+  }
+  .demo-out b{color:#d9b27c;font-weight:400}
+
+  .foot{
+    position:absolute;left:150px;bottom:132px;
+    font-family:"Times New Roman",serif;font-style:italic;font-size:24px;
+    letter-spacing:.22em;color:#6b7280;
+  }
+  .foot b{font-weight:400;color:#d9b27c}
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="grid"></div>
+  <div class="big">SayClear</div>
+  <div class="frame"></div>
+
+  <div class="label"><i></i>CHROME EXTENSION · 自用工具</div>
+
+  <h1>SayClear</h1>
+  <div class="cn">说清楚 · 口语转提示词</div>
+  <div class="desc">
+    选中一句说不清的糙话，就地改写成 AI 能直接执行的提示词，<br>
+    并且停下来问你——漏掉的那几个条件是什么。
+  </div>
+  <div class="tags">
+    <span>Chrome MV3</span><span>零构建</span><span>零依赖</span><span>提示词工程</span><span>Shadow DOM</span>
+  </div>
+
+  <div class="side">
+    <div class="num">02</div>
+    <div class="cap">DEV TOOL</div>
+  </div>
+
+  <div class="demo">
+    <div class="demo-row">
+      <span class="demo-k">你说的</span>
+      <p class="demo-in">我想弄个能统计的东西，越简单越好</p>
+    </div>
+    <div class="demo-row">
+      <span class="demo-k">AI 收到的</span>
+      <p class="demo-out">
+        <b># 角色</b> 数据整理助手<br>
+        <b># 约束</b> 极简、不解释<br>
+        <b># 输出</b> Markdown 表格<br>
+        <b># 缺口</b> 数据从哪来？
+      </p>
+    </div>
+  </div>
+
+  <div class="foot">LUXURYLOVE · <b>2026</b></div>
+</div>
+</body>
+</html>
