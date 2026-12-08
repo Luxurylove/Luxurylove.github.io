@@ -131,7 +131,7 @@
   </div>
 
   <!-- ================= 作品 ================= -->
-  <section class="section works" id="works">
+  <section class="section works" id="works" data-works-mode="list">
     <div class="section-head">
       <div>
         <p class="section-kicker reveal"><span>01</span> Selected Works</p>
@@ -140,8 +140,27 @@
       <p class="section-note reveal">点击任意作品查看详细介绍与成片视频；带「AI 协作」标记的作品，详见 AI 工作流。</p>
     </div>
 
+    <div class="works-switch" id="worksSwitch" role="group" aria-label="作品浏览方式" hidden>
+      <button type="button" class="ws-btn" data-mode-btn="corridor" aria-pressed="false">画廊</button>
+      <button type="button" class="ws-btn" data-mode-btn="list" aria-pressed="true">列表</button>
+    </div>
+
+    <!-- 列表模式 -->
     <div class="works-grid" id="worksGrid">
       <!-- 由 main.js 根据 data.js 生成 -->
+    </div>
+
+    <!-- 画廊模式：滚动驱动，画框从两侧掠过 -->
+    <div class="corridor" id="worksCorridor" hidden>
+      <div class="corridor-track" id="corridorTrack">
+        <div class="corridor-stage" id="corridorStage">
+          <div class="corridor-scene" id="corridorScene"></div>
+          <p class="corridor-hint" id="corridorHint" aria-hidden="true">继续下滑 · 画框依次掠过</p>
+          <p class="corridor-count" aria-hidden="true">
+            <span id="corridorIndex">01</span><i>/</i><span id="corridorTotal">05</span>
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 

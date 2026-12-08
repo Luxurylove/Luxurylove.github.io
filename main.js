@@ -311,6 +311,191 @@
   }
 
   /* ==========================================================
+     3.1 画廊模式（滚动驱动的 3D 走廊）
+     纯 CSS 3D + 每帧写 transform，不引第三方库。
+     ========================================================== */
+  var worksSection = $("#works");
+  var corridor = $("#worksCorridor");
+  var corridorTrack = $("#corridorTrack");
+  var corridorStage = $("#corridorStage");
+  var corridorScene = $("#corridorScene");
+  var corridorHint = $("#corridorHint");
+  var corridorIndexEl = $("#corridorIndex");
+  var corridorTotalEl = $("#corridorTotal");
+  var worksSwitch = $("#worksSwitch");
+  var WORKS_MODE_KEY = "luxurylove-works-mode";
+
+  var corridorCards = [];
+  var corridorOn = false;
+  var corridorRaf = 0;
+  var noMotionClass = html.classList.contains("no-motion");
+  var snapMode = html.classList.contains("snap");
+
+  /* 只有「有鼠标 + 够宽 + 没开减弱动效 + 不是截图模式」才默认进画廊 */
+  var canCorridor = !!(corridor && corridorScene && grid && works.length > 1 &&
+    !reduceMotion && !noMotionClass && !snapMode &&
+    window.matchMedia("(min-width: 901px)").matches &&
+    window.matchMedia("(hover: hover)").matches);
+
+  if (corridor && corridorScene && grid && works.length) {
+    /* 直接复用列表模式已生成好的卡片，避免维护两套模板 */
+    corridorScene.innerHTML = grid.innerHTML;
+    corridorCards = $$(".work-card", corridorScene);
+    corridor.style.setProperty("--corridor-n", corridorCards.length);
+    if (corridorTotalEl) corridorTotalEl.textContent = pad2(corridorCards.length);
+  }
+
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+  /* 按滚动进度摆放每一帧：d>0 在远处，d<0 已从身边掠过 */
+  function frameCorridor() {
+    if (!corridorOn || !corridorCards.length || !corridorTrack) return;
+
+    var vh = window.innerHeight;
+    var rect = corridorTrack.getBoundingClientRect();
+    var scrollable = corridorTrack.offsetHeight - vh;
+    var p = scrollable > 0 ? clamp01(-rect.top / scrollable) : 0;
+
+    var n = corridorCards.length;
+    /* 起点：第一幅停在「前方中景」；终点：最后一幅停在正前方 */
+    var t = p * (n - 1.25) - 0.45;       // 正对镜头的那一帧（浮点序号）
+    var gapZ = 760;                      // 相邻画框的纵深间距
+    var stageW = corridorStage ? corridorStage.clientWidth : window.innerWidth;
+    var spreadX = stageW > 1180 ? 0.30 : 0.33;
+
+    var heroIndex = -1;
+    var heroScore = 1e9;
+
+    for (var i = 0; i < n; i++) {
+      var card = corridorCards[i];
+      var d = i - t;
+      var side = i % 2 === 0 ? -1 : 1;
+
+      var z = -d * gapZ;
+      /* 越靠近机位越往外让位，模拟从身边掠过 */
+      var slide = d < 0.45 ? Math.min(0.45 - d, 0.8) : 0;
+      /* 走到尽头时把最后一幅拉回画面中间，收尾更稳 */
+      var endPull = p > 0.84 ? 1 - 0.62 * Math.min((p - 0.84) / 0.16, 1) : 1;
+      var x = side * stageW * (spreadX + 1.0 * slide) * endPull;
+      var y = (i % 4 < 2 ? -1 : 1) * 22;
+      var rotY = side * -10 * endPull;
+
+      var op;
+      if (d >= 3.3) op = 0;
+      else if (d > 2.5) op = (3.3 - d) / 0.8;      // 远处渐显
+      else if (d >= 0.55) op = 1;
+      else if (d > 0.05) op = (d - 0.05) / 0.5;    // 掠过身边时淡出
+      else op = 0;
+
+      /* 越远越淡，远处的画框退成背景，不和最前面那张抢 */
+      if (op > 0 && d > 0.8) {
+        var farFade = 1 - 0.45 * Math.min((d - 0.8) / 1.6, 1);
+        op *= farFade;
+      }
+
+      /* 完全不可见的卡片：固定到远处并隐藏，避免 z 越过相机平面后矩阵爆炸 */
+      if (op < 0.01) {
+        card.style.opacity = "0";
+        card.style.visibility = "hidden";
+        card.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,-2600px)";
+        card.style.pointerEvents = "none";
+        card.setAttribute("aria-hidden", "true");
+        card.setAttribute("tabindex", "-1");
+        continue;
+      }
+
+      card.style.visibility = "visible";
+      card.style.transform =
+        "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px," + z.toFixed(1) + "px) rotateY(" + rotY + "deg)";
+      card.style.opacity = op.toFixed(3);
+
+      var interactive = op > 0.55;
+      card.style.pointerEvents = interactive ? "auto" : "none";
+      card.setAttribute("aria-hidden", interactive ? "false" : "true");
+      if (interactive) card.removeAttribute("tabindex");
+      else card.setAttribute("tabindex", "-1");
+
+      /* 只有最靠前、且稳稳在画面里的那幅显示标题 */
+      if (op > 0.7) {
+        var score = Math.abs(d - 0.95);
+        if (score < heroScore) { heroScore = score; heroIndex = i; }
+      }
+    }
+
+    for (var j = 0; j < n; j++) {
+      corridorCards[j].classList.toggle("is-hero", j === heroIndex);
+    }
+
+    if (corridorIndexEl) {
+      /* 序号跟着「最靠前那一幅」走 */
+      var shown = heroIndex >= 0 ? heroIndex + 1 : 1;
+      if (shown < 1) shown = 1;
+      if (shown > n) shown = n;
+      corridorIndexEl.textContent = pad2(shown);
+    }
+    if (corridorHint) corridorHint.classList.toggle("is-gone", p > 0.05);
+  }
+
+  function setWorksMode(mode, persist) {
+    if (!worksSection) return;
+    var wantCorridor = mode === "corridor" && canCorridor;
+    corridorOn = wantCorridor;
+
+    worksSection.setAttribute("data-works-mode", wantCorridor ? "corridor" : "list");
+    if (grid) grid.hidden = wantCorridor;
+    if (corridor) corridor.hidden = !wantCorridor;
+
+    if (worksSwitch) {
+      var btns = $$(".ws-btn", worksSwitch);
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute("aria-pressed",
+          String(btns[i].getAttribute("data-mode-btn") === (wantCorridor ? "corridor" : "list")));
+      }
+    }
+
+    if (wantCorridor) {
+      /* 若已经滚过本区块顶部，切回来时把画廊拉回起点，免得直接落在走廊尽头 */
+      var head = worksSection.querySelector(".section-head");
+      var top = (head ? head.getBoundingClientRect().bottom : worksSection.getBoundingClientRect().top) + window.pageYOffset;
+      if (window.pageYOffset > top - 40) window.scrollTo(0, Math.max(0, top - 24));
+      frameCorridor();
+    }
+
+    if (persist !== false) {
+      try { localStorage.setItem(WORKS_MODE_KEY, wantCorridor ? "corridor" : "list"); } catch (e) {}
+    }
+  }
+
+  if (worksSwitch) {
+    worksSwitch.hidden = !canCorridor;
+    worksSwitch.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("[data-mode-btn]") : null;
+      if (!btn) return;
+      setWorksMode(btn.getAttribute("data-mode-btn"));
+    });
+  }
+
+  if (canCorridor) {
+    var storedMode = "";
+    try { storedMode = localStorage.getItem(WORKS_MODE_KEY) || ""; } catch (e) {}
+    setWorksMode(storedMode === "list" ? "list" : "corridor", false);
+  } else {
+    setWorksMode("list", false);
+  }
+
+  window.addEventListener("scroll", function () {
+    if (!corridorOn || corridorRaf) return;
+    corridorRaf = window.requestAnimationFrame(function () {
+      corridorRaf = 0;
+      frameCorridor();
+    });
+  }, { passive: true });
+
+  window.addEventListener("resize", function () {
+    frameCorridor();
+  });
+
+  /* ==========================================================
      4. 进场动画
      ========================================================== */
   $$(".reveal").forEach(function (el) {
@@ -592,8 +777,9 @@
     history.replaceState(null, "", location.pathname + location.search);
   }
 
-  if (grid) {
-    grid.addEventListener("click", function (e) {
+  if (worksSection) {
+    /* 列表与画廊两种模式共用同一套卡片，事件挂在区块上 */
+    worksSection.addEventListener("click", function (e) {
       var card = e.target.closest ? e.target.closest(".work-card") : null;
       if (!card) return;
       var w = findWork(card.getAttribute("data-work"));
