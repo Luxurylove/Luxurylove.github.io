@@ -359,7 +359,7 @@
     var n = corridorCards.length;
     /* 起点：第一幅停在「前方中景」；终点：最后一幅停在正前方 */
     var t = p * (n - 1.25) - 0.45;       // 正对镜头的那一帧（浮点序号）
-    var gapZ = 760;                      // 相邻画框的纵深间距
+    var gapZ = 720;                      // 相邻画框的纵深间距
     var stageW = corridorStage ? corridorStage.clientWidth : window.innerWidth;
     var spreadX = stageW > 1180 ? 0.30 : 0.33;
 
@@ -417,7 +417,7 @@
 
       /* 只有最靠前、且稳稳在画面里的那幅显示标题 */
       if (op > 0.7) {
-        var score = Math.abs(d - 0.95);
+        var score = Math.abs(d - 0.75);
         if (score < heroScore) { heroScore = score; heroIndex = i; }
       }
     }

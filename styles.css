@@ -1734,7 +1734,7 @@ html[data-theme="light"] .hero-glow {
 
 .corridor-scene {
   position: relative;
-  width: min(38vw, 500px);
+  width: min(41vw, 540px);
   aspect-ratio: 16 / 10;
   transform-style: preserve-3d;
 }
