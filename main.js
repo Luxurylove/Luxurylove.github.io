@@ -360,7 +360,7 @@
       w: w,
       h: h,
       spread: 3.3,
-      halfW: Math.min(w * 0.5, 860),
+      halfW: Math.min(w * 0.42, 760),
       zFar: Math.min(3300, Math.max(1700, w * 1.95)),
       zNear: Math.min(720, Math.max(480, w * 0.42)),
       y: -Math.max(20, h * 0.085)
