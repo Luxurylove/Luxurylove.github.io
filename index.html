@@ -84,15 +84,70 @@
 
 <main id="top">
 
-  <!-- ================= 作品 · 首屏弧形展厅 ================= -->
-  <section class="section works" id="works" data-works-mode="list">
-    <!-- 列表 / 手机模式下的紧凑首屏 -->
-    <div class="works-intro">
-      <p class="works-intro-kicker">PORTFOLIO · VR / UNITY · FULL-STACK</p>
-      <h1 class="works-intro-name">LuxuryLove</h1>
-      <p class="works-intro-cn">虚拟现实 · 三维叙事 · 全栈开发</p>
-      <p class="works-intro-lede">用 Unity 搭建可漫游的世界，也用代码把重复的事交还给系统。</p>
+  <!-- ================= 首屏 ================= -->
+  <section class="hero" id="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow reveal" data-reveal-delay="0">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="eyebrowText">VR DEVELOPER / 3D SCENE / VIRTUAL EXHIBITION</span>
+      </p>
+
+      <h1 class="hero-title">
+        <span class="line reveal" data-reveal-delay="80">
+          <em class="hero-name" id="heroName">LuxuryLove</em>
+        </span>
+        <span class="line line-cn reveal" data-reveal-delay="180" id="heroCn">虚拟现实 · 三维叙事</span>
+      </h1>
+
+      <p class="hero-lede reveal" data-reveal-delay="280" id="heroTagline">
+        用 Unity 搭建可漫游的世界，把文化、历史与想象装进虚拟现场。
+      </p>
+
+      <div class="hero-actions reveal" data-reveal-delay="380">
+        <a class="btn btn-primary" href="#works">
+          <span>查看作品</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#contact">
+          <span>联系我</span>
+        </a>
+      </div>
+
+      <div class="hero-meta reveal" data-reveal-delay="460">
+        <div class="meta-item">
+          <span class="meta-num" id="workCount">03</span>
+          <span class="meta-label">精选作品</span>
+        </div>
+        <div class="meta-divider" aria-hidden="true"></div>
+        <div class="meta-item">
+          <span class="meta-num">Unity</span>
+          <span class="meta-label">核心技术栈</span>
+        </div>
+        <div class="meta-divider" aria-hidden="true"></div>
+        <div class="meta-item">
+          <span class="meta-num" id="yearRange">2023—26</span>
+          <span class="meta-label">创作年份</span>
+        </div>
+      </div>
     </div>
+
+    <div class="scroll-hint" aria-hidden="true">
+      <span id="scrollHintText">向下滚动 · 查看作品</span>
+      <span class="scroll-line"></span>
+    </div>
+  </section>
+
+  <!-- ================= 关键词滚动带 ================= -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>VR 漫游</span><i>✳</i><span>UNITY</span><i>✳</i><span>虚拟展陈</span><i>✳</i><span>3D SCENE</span><i>✳</i><span>古画三维化</span><i>✳</i><span>REAL-TIME</span><i>✳</i>
+      <span>VR 漫游</span><i>✳</i><span>UNITY</span><i>✳</i><span>虚拟展陈</span><i>✳</i><span>3D SCENE</span><i>✳</i><span>古画三维化</span><i>✳</i><span>REAL-TIME</span><i>✳</i>
+    </div>
+  </div>
+
+  <!-- ================= 作品 · 弧形展厅 ================= -->
+  <section class="section works" id="works" data-works-mode="list">
 
     <div class="section-head works-head">
       <div>
@@ -139,18 +194,9 @@
           </div>
 
           <div class="room-billboard">
-            <p class="room-kicker">YOU ARE WALKING PAST · SELECTED WORKS</p>
-            <h1 class="room-title" id="roomTitle">LuxuryLove</h1>
-            <p class="room-sub" id="heroCn">虚拟现实 · 三维叙事 · 全栈开发</p>
-            <p class="room-lede" id="heroTagline">用 Unity 搭建可漫游的世界，也用代码把重复的事交还给系统。</p>
-            <div class="room-meta">
-              <span><b id="workCount">06</b> 精选作品</span>
-              <span class="room-meta-sep" aria-hidden="true"></span>
-              <span>Unity · 核心技术栈</span>
-              <span class="room-meta-sep" aria-hidden="true"></span>
-              <span><b id="yearRange">2023—26</b> 创作年份</span>
-              <a class="room-enter" href="#about">关于我 <span aria-hidden="true">→</span></a>
-            </div>
+            <p class="room-kicker">YOU ARE WALKING PAST · 正在走过</p>
+            <h2 class="room-title">SELECTED WORKS</h2>
+            <p class="room-sub">点击画作 · 走进每一件作品</p>
           </div>
 
           <div class="room-tools">
@@ -169,14 +215,6 @@
       </div>
     </div>
   </section>
-
-  <!-- ================= 关键词滚动带 ================= -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>VR 漫游</span><i>✳</i><span>UNITY</span><i>✳</i><span>虚拟展陈</span><i>✳</i><span>3D SCENE</span><i>✳</i><span>古画三维化</span><i>✳</i><span>REAL-TIME</span><i>✳</i>
-      <span>VR 漫游</span><i>✳</i><span>UNITY</span><i>✳</i><span>虚拟展陈</span><i>✳</i><span>3D SCENE</span><i>✳</i><span>古画三维化</span><i>✳</i><span>REAL-TIME</span><i>✳</i>
-    </div>
-  </div>
 
   <!-- ================= 能力 ================= -->
   <section class="section skills" id="skills">

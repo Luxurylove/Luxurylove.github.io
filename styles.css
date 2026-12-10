@@ -262,7 +262,7 @@ html[data-theme="light"] .theme-toggle .ico-moon { display: block; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(120px, 17vh, 200px) var(--margin) clamp(80px, 12vh, 120px);
+  padding: clamp(110px, 13vh, 160px) var(--margin) clamp(64px, 8vh, 96px);
   overflow: hidden;
 }
 
@@ -312,7 +312,7 @@ html[data-theme="light"] .hero-glow {
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: clamp(26px, 4vw, 44px);
+  margin-bottom: clamp(20px, 3vw, 34px);
   line-height: 1.7;
 }
 .eyebrow .dot {
@@ -348,7 +348,7 @@ html[data-theme="light"] .hero-glow {
 }
 
 .line-cn {
-  margin-top: clamp(16px, 2.6vw, 34px);
+  margin-top: clamp(14px, 2.2vw, 28px);
   font-family: var(--font-serif-cn);
   font-weight: 300;
   font-size: clamp(20px, 3.6vw, 52px);
@@ -359,7 +359,7 @@ html[data-theme="light"] .hero-glow {
 .hero-lede {
   width: 100%;
   max-width: 34em;
-  margin-top: clamp(26px, 3.4vw, 44px);
+  margin-top: clamp(20px, 2.6vw, 34px);
   font-size: clamp(15px, 1.25vw, 18px);
   line-height: 2;
   color: var(--muted);
@@ -371,7 +371,7 @@ html[data-theme="light"] .hero-glow {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  margin-top: clamp(32px, 4vw, 52px);
+  margin-top: clamp(26px, 3.2vw, 42px);
 }
 
 .btn {
@@ -400,8 +400,8 @@ html[data-theme="light"] .hero-glow {
   display: flex;
   align-items: center;
   gap: clamp(18px, 3vw, 42px);
-  margin-top: clamp(48px, 7vw, 92px);
-  padding-top: clamp(22px, 3vw, 34px);
+  margin-top: clamp(32px, 4.4vw, 60px);
+  padding-top: clamp(18px, 2.4vw, 28px);
   border-top: 1px solid var(--line);
   max-width: 760px;
 }
@@ -2330,51 +2330,6 @@ html[data-theme="light"] .modal-gallery { background: var(--line); }
 html[data-theme="light"] .media-wrap,
 html[data-theme="light"] .media-fallback { background: #14132a; }
 
-/* ---------- 列表 / 手机模式下的紧凑首屏 ---------- */
-.works-intro { display: none; }
-.works[data-works-mode="list"] .works-intro {
-  display: block;
-  margin-bottom: clamp(36px, 5vw, 64px);
-}
-.works-intro-kicker {
-  margin-bottom: clamp(12px, 2vw, 20px);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.works-intro-name {
-  margin: 0;
-  font-family: Impact, Haettenschweiler, "Arial Narrow", "Arial Black", sans-serif;
-  font-weight: 400;
-  font-size: clamp(58px, 12.4vw, 200px);
-  line-height: 0.82;
-  letter-spacing: -0.012em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-.works-intro-cn {
-  margin-top: clamp(12px, 2vw, 20px);
-  font-family: var(--font-sans);
-  font-size: clamp(16px, 2vw, 24px);
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  color: var(--text);
-}
-.works-intro-lede {
-  margin-top: 10px;
-  max-width: 34em;
-  font-size: 14px;
-  line-height: 1.8;
-  color: var(--text-soft);
-}
-/* 桌面鼠标用户切到列表时不再重复大名字，先把作品列表露出来；
-   触屏平板拿不到画廊，仍保留这块简介。 */
-@media (min-width: 901px) and (hover: hover) {
-  .works[data-works-mode="list"] .works-intro { display: none; }
-}
-
 /* ---------- 画廊列表切换 ---------- */
 .works-switch { border-color: var(--line); }
 .ws-btn { font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
@@ -2673,7 +2628,7 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
   margin: 0;
   font-family: Impact, Haettenschweiler, "Arial Narrow", "Arial Black", sans-serif;
   font-weight: 400;
-  font-size: clamp(58px, 12.4vw, 236px);
+  font-size: clamp(48px, 9.6vw, 168px);
   line-height: 0.8;
   letter-spacing: -0.012em;
   text-transform: uppercase;
@@ -2687,41 +2642,6 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
   letter-spacing: 0.18em;
   color: var(--text);
 }
-.room-lede {
-  margin-top: 8px;
-  max-width: 36em;
-  font-size: 12.5px;
-  line-height: 1.7;
-  letter-spacing: 0.02em;
-  color: var(--text-soft);
-}
-.room-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  margin-top: clamp(10px, 1.6vh, 16px);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-}
-.room-meta b { color: var(--text); font-weight: 800; }
-.room-meta-sep { width: 1px; height: 10px; background: var(--line-strong); }
-.room-enter {
-  pointer-events: auto;
-  margin-left: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--text);
-  color: var(--text);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
-}
-.room-enter:hover { color: var(--accent-2); border-color: var(--accent-2); }
 
 .room-tools {
   position: absolute;
@@ -2757,7 +2677,7 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
 
 @media (max-width: 1180px) {
   .corridor .work-card { width: clamp(190px, 25vw, 300px); }
-  .room-title { font-size: clamp(48px, 12vw, 150px); }
+  .room-title { font-size: clamp(42px, 8.4vw, 110px); }
 }
 @media (max-width: 900px), (prefers-reduced-motion: reduce) {
   .corridor-track { height: auto; }
@@ -2780,8 +2700,7 @@ html[data-theme="dark"] {
 }
 
 /* 金色巨字：暗金展厅的视觉锚点 */
-html[data-theme="dark"] .room-title,
-html[data-theme="dark"] .works-intro-name {
+html[data-theme="dark"] .room-title {
   background: linear-gradient(168deg, #f8eeda 0%, #e6c58f 38%, #c99b5b 70%, #a97a42 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -2792,12 +2711,6 @@ html[data-theme="dark"] .works-intro-name {
 
 html[data-theme="dark"] .room-kicker { color: rgba(217, 178, 124, 0.72); }
 html[data-theme="dark"] .room-sub { color: #ecdcbe; }
-html[data-theme="dark"] .room-lede { color: rgba(238, 231, 219, 0.6); }
-html[data-theme="dark"] .room-meta { color: rgba(238, 231, 219, 0.52); }
-html[data-theme="dark"] .room-meta b { color: var(--accent); }
-html[data-theme="dark"] .room-meta-sep { background: rgba(217, 178, 124, 0.34); }
-html[data-theme="dark"] .room-enter { color: var(--accent); border-color: rgba(217, 178, 124, 0.55); }
-html[data-theme="dark"] .room-enter:hover { color: #f4dfb9; border-color: #f4dfb9; }
 
 html[data-theme="dark"] .room-now::before { background: var(--accent); }
 html[data-theme="dark"] .room-now-idx b { color: var(--accent); }
@@ -2878,6 +2791,3 @@ html[data-theme="dark"] .works-grid .work-index {
   border-color: rgba(217, 178, 124, 0.5);
   background: rgba(10, 9, 7, 0.65);
 }
-html[data-theme="dark"] .works-intro-kicker { color: rgba(217, 178, 124, 0.72); }
-html[data-theme="dark"] .works-intro-cn { color: #eee7db; }
-html[data-theme="dark"] .works-intro-lede { color: rgba(238, 231, 219, 0.6); }

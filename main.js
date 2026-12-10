@@ -50,11 +50,7 @@
   var works = Array.isArray(site.works) ? site.works.filter(Boolean) : [];
 
   doc.title = site.siteTitle || ("LuxuryLove · 作品集");
-  setText("#roomTitle", site.name);
   setText("#heroName", site.name);
-  $$(".works-intro-name").forEach(function (el) { if (site.name) el.textContent = site.name; });
-  $$(".works-intro-cn").forEach(function (el) { if (site.heroCn) el.textContent = site.heroCn; });
-  $$(".works-intro-lede").forEach(function (el) { if (site.tagline) el.textContent = site.tagline; });
   setText("#heroCn", site.heroCn);
   setText("#eyebrowText", site.eyebrow);
   setText("#heroTagline", site.tagline);
