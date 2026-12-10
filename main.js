@@ -291,7 +291,7 @@
         return (
           '<button class="work-card" type="button" data-work="' + esc(w.id) + '" aria-label="查看作品：' + esc(w.title) + '">' +
             '<div class="work-cover">' +
-              '<img src="' + esc(w.cover) + '" alt="' + esc(w.title) + ' 封面" loading="lazy" ' + (w.coverFocus ? 'style="object-position:' + esc(w.coverFocus) + '"' : '') + ' onerror="this.style.opacity=0" />' +
+              '<img src="' + esc(w.cover) + '" alt="' + esc(w.title) + ' 封面" loading="lazy" decoding="async" ' + (w.coverFocus ? 'style="object-position:' + esc(w.coverFocus) + '"' : '') + ' onerror="this.style.opacity=0" />' +
               '<span class="work-index">' + pad2(i + 1) + "</span>" +
               (hasVideo(w) ? '<span class="work-play" aria-hidden="true">' + PLAY_ICON + "</span>" : "") +
             "</div>" +
@@ -323,6 +323,8 @@
   var corridorIndexEl = $("#corridorIndex");
   var corridorTotalEl = $("#corridorTotal");
   var corridorTitleEl = $("#corridorTitle");
+  var corridorMetaEl = $("#corridorMeta");
+  var corridorOpenBtn = $("#corridorOpen");
   var corridorPrevBtn = $("#corridorPrev");
   var corridorNextBtn = $("#corridorNext");
   var worksSwitches = $$(".works-switch");
@@ -360,10 +362,11 @@
       w: w,
       h: h,
       spread: 3.3,
-      halfW: Math.min(w * 0.5, 860),
-      zFar: Math.min(3300, Math.max(1700, w * 1.95)),
-      zNear: Math.min(720, Math.max(480, w * 0.42)),
-      y: -Math.max(20, h * 0.085)
+      halfW: Math.min(w * 0.6, 1200),
+      /* 正中贴镜头、两侧向后收：正中是唯一主角 */
+      zFocus: Math.min(200, Math.max(110, w * 0.09)),
+      zBack: Math.min(3200, Math.max(2000, w * 1.7)),
+      y: -Math.max(10, h * 0.02)
     };
   }
 
@@ -388,17 +391,19 @@
       rel -= Math.round(rel);            /* 环形取最短方向，范围 [-0.5, 0.5) */
       var u = rel * m.spread;
       var a = Math.abs(u);
-      var near = a > 1 ? 1 : a;
+      var near = Math.min(a, 1.4);
+      /* 正中额外放大一档，两侧几乎保持原尺寸 */
+      var focusScale = 1 + 0.55 * Math.pow(1 - Math.min(a, 1), 3);
 
-      /* 正中最远、两侧最近：越靠边越贴近镜头，画面自然变大 */
-      var z = -(m.zFar - (m.zFar - m.zNear) * Math.pow(near, 1.55));
+      /* 正中贴镜头、两侧渐远：正中是唯一主角，两侧退到后景 */
+      var z = -(m.zFocus + (m.zBack - m.zFocus) * Math.pow(near, 1.35));
       var x = u * m.halfW;
-      var rot = -Math.sign(u) * 34 * Math.pow(near, 1.12);
+      var rot = -Math.sign(u) * 34 * Math.pow(Math.min(a, 1.4), 1.12);
 
-      /* 贴边时淡出，画框从镜头前"走过" */
+      /* 两侧压暗，越远越退后，让正中的画成为唯一焦点 */
       var op = 1;
-      if (a > 1.25) op = clamp01((1.65 - a) / 0.4);
-      if (a > 0.1) op *= 1 - 0.08 * Math.min((a - 0.1) / 1.15, 1);
+      if (a > 0.04) op = clamp01(1 - (a - 0.04) * 0.6);
+      if (a > 1.35) op *= clamp01((1.6 - a) / 0.25);
 
       if (op < 0.02) {
         card.style.opacity = "0";
@@ -414,7 +419,7 @@
       card.style.transform =
         "translate(-50%,-50%) translate3d(" +
         x.toFixed(1) + "px," + m.y.toFixed(1) + "px," + z.toFixed(1) + "px) rotateY(" +
-        rot.toFixed(2) + "deg)";
+        rot.toFixed(2) + "deg) scale(" + focusScale.toFixed(3) + ")";
       card.style.opacity = op.toFixed(3);
       card.setAttribute("aria-hidden", "false");
       card.removeAttribute("tabindex");
@@ -434,10 +439,23 @@
       if (corridorIndexEl.textContent !== label) corridorIndexEl.textContent = label;
     }
 
+    var heroWork = heroIndex >= 0 ? findWork(corridorCards[heroIndex].getAttribute("data-work")) : null;
+
     if (corridorTitleEl) {
-      var heroWork = heroIndex >= 0 ? findWork(corridorCards[heroIndex].getAttribute("data-work")) : null;
       var nextTitle = heroWork ? heroWork.title : "—";
       if (corridorTitleEl.textContent !== nextTitle) corridorTitleEl.textContent = nextTitle;
+    }
+
+    if (corridorMetaEl) {
+      var nextMeta = heroWork ? [heroWork.category, heroWork.year].filter(Boolean).join(" · ") : "";
+      if (corridorMetaEl.textContent !== nextMeta) corridorMetaEl.textContent = nextMeta;
+    }
+
+    if (corridorOpenBtn) {
+      var ctaLabel = heroWork ? "查看详情：" + heroWork.title : "查看详情";
+      if (corridorOpenBtn.getAttribute("aria-label") !== ctaLabel) {
+        corridorOpenBtn.setAttribute("aria-label", ctaLabel);
+      }
     }
   }
 
@@ -449,6 +467,8 @@
     var w = findWork(hero.getAttribute("data-work"));
     if (w) openModal(w);
   }
+
+  if (corridorOpenBtn) corridorOpenBtn.addEventListener("click", openCorridorHero);
 
   /* ↑↓ / ←→ 逐件切换，并把滚动精确落到对应位置 */
   function corridorStep(dir) {
@@ -482,7 +502,7 @@
       if (!corridorOn) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       var t = e.target;
-      if (t.closest && t.closest(".room-arrow, .works-switch, a")) return;
+      if (t.closest && t.closest(".room-arrow, .works-switch, .room-info, a")) return;
       galleryDrag = { id: e.pointerId, x: e.clientX, scroll: window.pageYOffset, moved: false };
     });
 

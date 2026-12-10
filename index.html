@@ -158,8 +158,8 @@
     </div>
 
     <div class="works-switch works-switch-flat" id="worksSwitch" role="group" aria-label="作品浏览方式" hidden>
-      <button type="button" class="ws-btn" data-mode-btn="corridor" aria-pressed="false">GALLERY</button>
-      <button type="button" class="ws-btn" data-mode-btn="list" aria-pressed="true">LIST</button>
+      <button type="button" class="ws-btn" data-mode-btn="corridor" aria-pressed="false" aria-label="画廊视图">GALLERY</button>
+      <button type="button" class="ws-btn" data-mode-btn="list" aria-pressed="true" aria-label="列表视图">LIST</button>
     </div>
 
     <!-- 列表模式 -->
@@ -177,12 +177,24 @@
             <div class="room-shade"></div>
           </div>
 
-          <div class="corridor-scene" id="corridorScene"></div>
-
-          <div class="room-now">
-            <span class="room-now-idx"><b id="corridorIndex">01</b><i>/</i><span id="corridorTotal">06</span></span>
-            <span class="room-now-title" id="corridorTitle">—</span>
+          <div class="room-billboard">
+            <p class="room-kicker">YOU ARE WALKING PAST · 正在走过</p>
+            <h2 class="room-title">SELECTED WORKS</h2>
+            <p class="room-sub">点击画作 · 走进每一件作品</p>
           </div>
+
+          <div class="room-info">
+            <span class="room-info-idx"><b id="corridorIndex">01</b><i>/</i><span id="corridorTotal">06</span></span>
+            <span class="room-info-sep" aria-hidden="true"></span>
+            <span class="room-info-title" id="corridorTitle">—</span>
+            <span class="room-info-meta" id="corridorMeta"></span>
+            <button class="room-info-cta" id="corridorOpen" type="button">
+              <span>查看详情</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+
+          <div class="corridor-scene" id="corridorScene"></div>
 
           <div class="room-arrows">
             <button class="room-arrow" id="corridorPrev" type="button" aria-label="上一件作品">
@@ -193,21 +205,16 @@
             </button>
           </div>
 
-          <div class="room-billboard">
-            <p class="room-kicker">YOU ARE WALKING PAST · 正在走过</p>
-            <h2 class="room-title">SELECTED WORKS</h2>
-            <p class="room-sub">点击画作 · 走进每一件作品</p>
-          </div>
-
           <div class="room-tools">
             <p class="room-guide">
               <span>SCROLL OR DRAG TO WALK ROUND</span>
               <span>滚动 / 拖拽 · 环游展厅</span>
               <span>点击画作 · 查看详情</span>
+              <span>← → 切换 · Enter 打开</span>
             </p>
             <div class="works-switch works-switch-room" id="worksSwitchRoom" role="group" aria-label="作品浏览方式">
-              <button type="button" class="ws-btn" data-mode-btn="corridor" aria-pressed="true">GALLERY</button>
-              <button type="button" class="ws-btn" data-mode-btn="list" aria-pressed="false">LIST</button>
+              <button type="button" class="ws-btn" data-mode-btn="corridor" aria-pressed="true" aria-label="画廊视图">GALLERY</button>
+              <button type="button" class="ws-btn" data-mode-btn="list" aria-pressed="false" aria-label="列表视图">LIST</button>
             </div>
           </div>
 

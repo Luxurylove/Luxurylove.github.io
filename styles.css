@@ -2332,7 +2332,16 @@ html[data-theme="light"] .media-fallback { background: #14132a; }
 
 /* ---------- 画廊列表切换 ---------- */
 .works-switch { border-color: var(--line); }
-.ws-btn { font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.ws-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ws-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .works-switch-flat { margin-bottom: clamp(22px, 2.6vw, 34px); }
 
 /* ============================================================
@@ -2430,7 +2439,7 @@ html[data-theme="light"] .media-fallback { background: #14132a; }
   inset: auto;
   left: 50%;
   top: 50%;
-  width: clamp(280px, 27vw, 440px);
+  width: clamp(300px, 34vw, 580px);
   height: auto;
   margin: 0;
   padding: 0;
@@ -2451,11 +2460,10 @@ html[data-theme="light"] .media-fallback { background: #14132a; }
 .corridor .work-card:nth-child(even) { margin-top: 0; }
 
 .corridor .work-cover {
-  aspect-ratio: 4 / 5;
-  display: grid;
-  place-items: center;
+  aspect-ratio: auto;
+  display: block;
   overflow: hidden;
-  padding: clamp(14px, 1.5vw, 22px);
+  padding: clamp(10px, 1.1vw, 16px);
   border: 1px solid rgba(126, 100, 58, 0.5);
   border-radius: 2px;
   background: #f8f1e1;
@@ -2492,40 +2500,8 @@ html[data-theme="dark"] .corridor .work-cover {
 .corridor .work-index,
 .corridor .work-play { display: none; }
 
-.corridor .work-caption {
-  display: block;
-  padding-top: clamp(9px, 1vw, 14px);
-  opacity: 1;
-  transition: none;
-}
-.corridor .work-sub { display: none; }
-.corridor .work-cat {
-  margin-bottom: 5px;
-  gap: 7px;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  font-weight: 600;
-}
-.corridor .work-cat .sep { width: 10px; background: var(--line-strong); }
-.corridor .work-title {
-  font-family: var(--font-sans);
-  font-size: clamp(14px, 1.35vw, 20px);
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-.corridor .work-en {
-  margin-top: 4px;
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-}
+.corridor .work-caption,
 .corridor .work-arrow,
-.corridor .work-card.is-hero .work-arrow { display: none; }
 .corridor .ai-badge { display: none; }
 
 .corridor .work-card:hover .work-cover {
@@ -2544,36 +2520,89 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
   transform: none;
 }
 .corridor .work-card:focus-visible { outline: none; }
-.corridor .work-card:focus-visible .work-cover { outline-color: var(--accent-2); }
+.corridor .work-card:focus-visible .work-cover { outline-color: var(--accent); }
 
-/* 展厅 UI */
-.room-now {
+/* 展厅 UI：顶部「当前作品」信息条 */
+.room-info {
   position: absolute;
   z-index: 6;
-  top: clamp(88px, 12vh, 122px);
-  left: var(--margin);
+  top: clamp(94px, 11.5vh, 118px);
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 12px;
+  max-width: min(92vw, 660px);
+  min-height: 56px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.85);
+}
+html[data-theme="light"] .room-info {
+  background: color-mix(in srgb, #fffaf1 84%, transparent);
+  box-shadow: 0 18px 40px -26px rgba(70, 52, 26, 0.32);
+}
+.room-info-idx {
+  flex: none;
   font-family: var(--font-sans);
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.room-info-idx b { color: var(--accent); font-weight: 800; }
+.room-info-idx i { font-style: normal; margin: 0 3px; opacity: 0.45; }
+.room-info-sep { flex: none; width: 1px; height: 16px; background: var(--line-strong); }
+.room-info-title {
+  min-width: 0;
+  font-family: var(--font-serif-cn);
+  font-size: clamp(14px, 1.35vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room-info-meta {
+  min-width: 0;
+  max-width: 210px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.room-now::before {
-  content: "";
-  width: 6px;
-  height: 6px;
+.room-info-cta {
   flex: none;
-  background: var(--accent-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: filter 0.3s var(--ease), transform 0.3s var(--ease);
 }
-.room-now-idx { display: inline-flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
-.room-now-idx b { color: var(--text); font-weight: 800; }
-.room-now-idx i { font-style: normal; opacity: 0.5; }
-.room-now-title { color: var(--text); letter-spacing: 0.06em; }
+.room-info-cta svg { width: 14px; height: 14px; }
+.room-info-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.room-info-cta:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 .room-arrows {
   position: absolute;
@@ -2658,12 +2687,13 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
   flex-direction: column;
   align-items: flex-end;
   gap: 3px;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   line-height: 1.6;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-soft);
+  opacity: 0.82;
   text-align: right;
 }
 .works-switch-room {
@@ -2673,16 +2703,17 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
-.works-switch-room .ws-btn { font-size: 10.5px; padding: 6px 16px; }
+.works-switch-room .ws-btn { font-size: 10.5px; padding: 6px 16px; min-height: 38px; }
 
 @media (max-width: 1180px) {
-  .corridor .work-card { width: clamp(190px, 25vw, 300px); }
+  .corridor .work-card { width: clamp(240px, 30vw, 360px); }
   .room-title { font-size: clamp(42px, 8.4vw, 110px); }
+  .room-info-meta { display: none; }
 }
 @media (max-width: 900px), (prefers-reduced-motion: reduce) {
   .corridor-track { height: auto; }
   .corridor-stage { position: static; height: auto; perspective: none; }
-  .room-now, .room-arrows, .room-billboard, .room-tools { display: none; }
+  .room-info, .room-arrows, .room-billboard, .room-tools { display: none; }
 }
 
 /* ============================================================
@@ -2712,10 +2743,14 @@ html[data-theme="dark"] .room-title {
 html[data-theme="dark"] .room-kicker { color: rgba(217, 178, 124, 0.72); }
 html[data-theme="dark"] .room-sub { color: #ecdcbe; }
 
-html[data-theme="dark"] .room-now::before { background: var(--accent); }
-html[data-theme="dark"] .room-now-idx b { color: var(--accent); }
-html[data-theme="dark"] .room-now-title { color: #eee7db; }
-html[data-theme="dark"] .room-guide { color: rgba(217, 178, 124, 0.55); }
+html[data-theme="dark"] .room-info {
+  border-color: rgba(217, 178, 124, 0.32);
+  background: rgba(12, 10, 8, 0.74);
+  box-shadow:
+    0 18px 40px -24px rgba(0, 0, 0, 0.9),
+    0 0 30px -22px rgba(217, 178, 124, 0.35);
+}
+html[data-theme="dark"] .room-guide { color: rgba(217, 178, 124, 0.85); opacity: 1; }
 
 html[data-theme="dark"] .room-arrow {
   border-color: rgba(217, 178, 124, 0.42);
@@ -2731,7 +2766,7 @@ html[data-theme="dark"] .works-switch-room {
   border-color: rgba(217, 178, 124, 0.35);
   background: rgba(16, 13, 10, 0.62);
 }
-html[data-theme="dark"] .works-switch-room .ws-btn { color: rgba(238, 231, 219, 0.62); }
+html[data-theme="dark"] .works-switch-room .ws-btn { color: rgba(238, 231, 219, 0.78); }
 html[data-theme="dark"] .works-switch-room .ws-btn[aria-pressed="true"] {
   background: var(--accent);
   color: #1a1208;
@@ -2740,7 +2775,8 @@ html[data-theme="dark"] .works-switch-room .ws-btn[aria-pressed="true"] {
 /* 墙面上的一圈暖金光 */
 html[data-theme="dark"] .room {
   background:
-    radial-gradient(64% 46% at 50% 16%, rgba(217, 178, 124, 0.09), transparent 68%),
+    radial-gradient(44% 38% at 50% 46%, rgba(217, 178, 124, 0.09), transparent 72%),
+    radial-gradient(64% 46% at 50% 16%, rgba(217, 178, 124, 0.08), transparent 68%),
     radial-gradient(118% 88% at 50% 26%, var(--room-wall-1) 0%, var(--room-wall-2) 48%, var(--room-wall-3) 100%);
 }
 html[data-theme="dark"] .room-floor {
@@ -2790,4 +2826,17 @@ html[data-theme="dark"] .works-grid .work-index {
   color: var(--accent);
   border-color: rgba(217, 178, 124, 0.5);
   background: rgba(10, 9, 7, 0.65);
+}
+
+/* 正中的主角画框：一圈金色光晕，把焦点压在单件作品上 */
+html[data-theme="dark"] .corridor .work-card.is-hero .work-cover {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 0 86px -16px rgba(217, 178, 124, 0.55),
+    0 54px 96px -36px rgba(0, 0, 0, 1);
+}
+html[data-theme="light"] .corridor .work-card.is-hero .work-cover {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.75) inset,
+    0 48px 88px -38px rgba(74, 56, 28, 0.55);
 }
