@@ -359,8 +359,8 @@
     return {
       w: w,
       h: h,
-      spread: 3.3,
-      halfW: Math.min(w * 0.42, 760),
+      spread: 4.6,
+      halfW: Math.min(w * (w < 1200 ? 0.27 : 0.31), 600),
       zFar: Math.min(3300, Math.max(1700, w * 1.95)),
       zNear: Math.min(720, Math.max(480, w * 0.42)),
       y: -Math.max(20, h * 0.085)
@@ -395,10 +395,10 @@
       var x = u * m.halfW;
       var rot = -Math.sign(u) * 34 * Math.pow(near, 1.12);
 
-      /* 贴边时淡出，画框从镜头前"走过" */
+      /* 贴边才淡出，画框从镜头前"走过"；整面墙保持明亮，像视频里挂满画 */
       var op = 1;
-      if (a > 1.25) op = clamp01((1.65 - a) / 0.4);
-      if (a > 0.1) op *= 1 - 0.08 * Math.min((a - 0.1) / 1.15, 1);
+      if (a > 1.5) op = clamp01((1.9 - a) / 0.4);
+      if (a > 0.1) op *= 1 - 0.08 * Math.min((a - 0.1) / 1.4, 1);
 
       if (op < 0.02) {
         card.style.opacity = "0";

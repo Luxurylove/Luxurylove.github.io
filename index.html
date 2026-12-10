@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="LuxuryLove · VR / Unity 三维作品集：VR 虚拟展馆、古画三维漫游、虚拟纪念馆。" />
 <meta name="robots" content="noindex" />
-<meta name="theme-color" content="#0c0b09" />
+<meta name="theme-color" content="#f3e8d3" />
 <title>LuxuryLove · 作品集 | VR · 全栈 · AI 影像</title>
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0b09'/%3E%3Cpath d='M18 44V20h5l9 13 9-13h5v24h-6V31l-8 11-8-11v13z' fill='%23d9b27c'/%3E%3C/svg%3E" />
@@ -179,11 +179,6 @@
 
           <div class="corridor-scene" id="corridorScene"></div>
 
-          <div class="room-now">
-            <span class="room-now-idx"><b id="corridorIndex">01</b><i>/</i><span id="corridorTotal">06</span></span>
-            <span class="room-now-title" id="corridorTitle">—</span>
-          </div>
-
           <div class="room-arrows">
             <button class="room-arrow" id="corridorPrev" type="button" aria-label="上一件作品">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
@@ -194,16 +189,15 @@
           </div>
 
           <div class="room-billboard">
-            <p class="room-kicker">YOU ARE WALKING PAST · 正在走过</p>
+            <p class="room-kicker">YOU ARE WALKING PAST</p>
             <h2 class="room-title">SELECTED WORKS</h2>
-            <p class="room-sub">点击画作 · 走进每一件作品</p>
           </div>
 
           <div class="room-tools">
             <p class="room-guide">
               <span>SCROLL OR DRAG TO WALK ROUND</span>
-              <span>滚动 / 拖拽 · 环游展厅</span>
-              <span>点击画作 · 查看详情</span>
+              <span>CLICK A PAINTING TO OPEN IT</span>
+              <span>ESC OR CLICK AWAY TO STEP BACK</span>
             </p>
             <div class="works-switch works-switch-room" id="worksSwitchRoom" role="group" aria-label="作品浏览方式">
               <button type="button" class="ws-btn" data-mode-btn="corridor" aria-pressed="true">GALLERY</button>

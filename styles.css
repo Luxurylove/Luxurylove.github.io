@@ -2452,11 +2452,10 @@ html[data-theme="light"] .media-fallback { background: #14132a; }
 
 .corridor .work-cover {
   aspect-ratio: 4 / 5;
-  display: grid;
-  place-items: center;
+  display: block;
   overflow: hidden;
-  padding: clamp(10px, 1.1vw, 16px);
-  border: 1px solid rgba(126, 100, 58, 0.5);
+  padding: 0;
+  border: 4px solid #cdb489;
   border-radius: 2px;
   background: #f8f1e1;
   outline: 2px solid transparent;
@@ -2467,20 +2466,19 @@ html[data-theme="light"] .media-fallback { background: #14132a; }
   transition: box-shadow 0.5s var(--ease), outline-color 0.35s var(--ease);
 }
 html[data-theme="dark"] .corridor .work-cover {
-  border-color: rgba(217, 178, 124, 0.42);
-  background: #efe4cd;
+  border-color: rgba(217, 178, 124, 0.5);
+  background: #120f0b;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.55) inset,
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
     0 34px 70px -26px rgba(0, 0, 0, 0.9);
 }
 .corridor .work-cover img {
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
+  height: 100%;
+  aspect-ratio: auto;
   object-fit: cover;
   filter: none;
   transform: none;
-  box-shadow: 0 0 0 1px rgba(126, 100, 58, 0.18);
   transition: transform 0.9s var(--ease-out), filter 0.6s var(--ease);
 }
 .corridor .work-card:hover .work-cover img,
@@ -2547,38 +2545,10 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
 .corridor .work-card:focus-visible .work-cover { outline-color: var(--accent-2); }
 
 /* 展厅 UI */
-.room-now {
-  position: absolute;
-  z-index: 6;
-  top: clamp(88px, 12vh, 122px);
-  left: var(--margin);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--font-sans);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-  pointer-events: none;
-}
-.room-now::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  flex: none;
-  background: var(--accent-2);
-}
-.room-now-idx { display: inline-flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
-.room-now-idx b { color: var(--text); font-weight: 800; }
-.room-now-idx i { font-style: normal; opacity: 0.5; }
-.room-now-title { color: var(--text); letter-spacing: 0.06em; }
-
 .room-arrows {
   position: absolute;
   z-index: 6;
-  left: var(--margin);
+  left: clamp(16px, 2vw, 30px);
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -2635,13 +2605,6 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
   color: var(--text);
   white-space: nowrap;
 }
-.room-sub {
-  margin-top: clamp(10px, 1.5vh, 16px);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--text);
-}
 
 .room-tools {
   position: absolute;
@@ -2682,7 +2645,7 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
 @media (max-width: 900px), (prefers-reduced-motion: reduce) {
   .corridor-track { height: auto; }
   .corridor-stage { position: static; height: auto; perspective: none; }
-  .room-now, .room-arrows, .room-billboard, .room-tools { display: none; }
+  .room-arrows, .room-billboard, .room-tools { display: none; }
 }
 
 /* ============================================================
@@ -2710,11 +2673,7 @@ html[data-theme="dark"] .room-title {
 }
 
 html[data-theme="dark"] .room-kicker { color: rgba(217, 178, 124, 0.72); }
-html[data-theme="dark"] .room-sub { color: #ecdcbe; }
 
-html[data-theme="dark"] .room-now::before { background: var(--accent); }
-html[data-theme="dark"] .room-now-idx b { color: var(--accent); }
-html[data-theme="dark"] .room-now-title { color: #eee7db; }
 html[data-theme="dark"] .room-guide { color: rgba(217, 178, 124, 0.55); }
 
 html[data-theme="dark"] .room-arrow {
@@ -2750,15 +2709,12 @@ html[data-theme="dark"] .room-floor {
 
 /* 暗底金框（画廊） */
 html[data-theme="dark"] .corridor .work-cover {
-  background: linear-gradient(160deg, #1c1711, #0d0b08);
-  border: 2px solid rgba(217, 178, 124, 0.42);
+  background: #120f0b;
+  border: 4px solid rgba(217, 178, 124, 0.5);
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.7),
     0 0 38px -14px rgba(217, 178, 124, 0.26),
     0 34px 60px -28px rgba(0, 0, 0, 0.95);
-}
-html[data-theme="dark"] .corridor .work-cover img {
-  box-shadow: 0 0 0 1px rgba(217, 178, 124, 0.3);
 }
 html[data-theme="dark"] .corridor .work-card:hover .work-cover {
   box-shadow:
