@@ -21,9 +21,9 @@
   }
 
   /* ==========================================================
-     1. 主题（跟随上次选择，默认深色）
+     1. 主题（默认暗金展厅，跟随上次选择）
      ========================================================== */
-  var THEME_KEY = "luxurylove-theme";
+  var THEME_KEY = "luxurylove-theme-2";
   try {
     var saved = localStorage.getItem(THEME_KEY);
     if (saved === "light" || saved === "dark") html.setAttribute("data-theme", saved);
@@ -33,7 +33,7 @@
     html.setAttribute("data-theme", theme);
     try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
     var meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "light" ? "#f3ede2" : "#0c0b09");
+    if (meta) meta.setAttribute("content", theme === "light" ? "#f3e8d3" : "#0c0b09");
   }
 
   var themeToggle = $("#themeToggle");
@@ -50,7 +50,11 @@
   var works = Array.isArray(site.works) ? site.works.filter(Boolean) : [];
 
   doc.title = site.siteTitle || ("LuxuryLove · 作品集");
+  setText("#roomTitle", site.name);
   setText("#heroName", site.name);
+  $$(".works-intro-name").forEach(function (el) { if (site.name) el.textContent = site.name; });
+  $$(".works-intro-cn").forEach(function (el) { if (site.heroCn) el.textContent = site.heroCn; });
+  $$(".works-intro-lede").forEach(function (el) { if (site.tagline) el.textContent = site.tagline; });
   setText("#heroCn", site.heroCn);
   setText("#eyebrowText", site.eyebrow);
   setText("#heroTagline", site.tagline);
@@ -311,23 +315,27 @@
   }
 
   /* ==========================================================
-     3.1 画廊模式（滚动驱动的 3D 走廊）
-     纯 CSS 3D + 每帧写 transform，不引第三方库。
+     3.1 画廊模式（弧形墙 · 滚动 / 拖拽环游）
+     纯 CSS 3D：卡片沿一个"打开的弧"排布，正中离镜头最远，
+     两侧贴近镜头并向外转开，营造走进展厅的感觉。
      ========================================================== */
   var worksSection = $("#works");
   var corridor = $("#worksCorridor");
   var corridorTrack = $("#corridorTrack");
   var corridorStage = $("#corridorStage");
   var corridorScene = $("#corridorScene");
-  var corridorHint = $("#corridorHint");
   var corridorIndexEl = $("#corridorIndex");
   var corridorTotalEl = $("#corridorTotal");
-  var worksSwitch = $("#worksSwitch");
-  var WORKS_MODE_KEY = "luxurylove-works-mode";
+  var corridorTitleEl = $("#corridorTitle");
+  var corridorPrevBtn = $("#corridorPrev");
+  var corridorNextBtn = $("#corridorNext");
+  var worksSwitches = $$(".works-switch");
+  var WORKS_MODE_KEY = "luxurylove-works-mode-2";
 
   var corridorCards = [];
   var corridorOn = false;
   var corridorRaf = 0;
+  var suppressClickUntil = 0;
   var noMotionClass = html.classList.contains("no-motion");
   var snapMode = html.classList.contains("snap");
 
@@ -341,63 +349,64 @@
     /* 直接复用列表模式已生成好的卡片，避免维护两套模板 */
     corridorScene.innerHTML = grid.innerHTML;
     corridorCards = $$(".work-card", corridorScene);
+    /* 画廊里的画框全部直接在场景里，不做懒加载，避免转过镜头时还是空白 */
+    $$("img", corridorScene).forEach(function (img) { img.loading = "eager"; });
     corridor.style.setProperty("--corridor-n", corridorCards.length);
     if (corridorTotalEl) corridorTotalEl.textContent = pad2(corridorCards.length);
   }
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-  /* 按滚动进度摆放每一帧：d>0 在远处，d<0 已从身边掠过 */
+  function galleryMetrics() {
+    var w = corridorStage ? corridorStage.clientWidth : window.innerWidth;
+    var h = corridorStage ? corridorStage.clientHeight : window.innerHeight;
+    return {
+      w: w,
+      h: h,
+      spread: 3.3,
+      halfW: Math.min(w * 0.5, 860),
+      zFar: Math.min(3300, Math.max(1700, w * 1.95)),
+      zNear: Math.min(720, Math.max(480, w * 0.42)),
+      y: -Math.max(20, h * 0.085)
+    };
+  }
+
+  /* 按滚动进度把卡片摆到弧形墙上：p=0 第一件居中，p=1 最后一件居中 */
   function frameCorridor() {
     if (!corridorOn || !corridorCards.length || !corridorTrack) return;
 
+    var m = galleryMetrics();
+    var n = corridorCards.length;
     var vh = window.innerHeight;
     var rect = corridorTrack.getBoundingClientRect();
     var scrollable = corridorTrack.offsetHeight - vh;
     var p = scrollable > 0 ? clamp01(-rect.top / scrollable) : 0;
 
-    var n = corridorCards.length;
-    /* 起点：第一幅停在「前方中景」；终点：最后一幅停在正前方 */
-    var t = p * (n - 1.25) - 0.45;       // 正对镜头的那一帧（浮点序号）
-    var gapZ = 720;                      // 相邻画框的纵深间距
-    var stageW = corridorStage ? corridorStage.clientWidth : window.innerWidth;
-    var spreadX = stageW > 1180 ? 0.30 : 0.33;
-
+    var tNorm = n > 1 ? p * (n - 1) / n : 0;
     var heroIndex = -1;
     var heroScore = 1e9;
 
     for (var i = 0; i < n; i++) {
       var card = corridorCards[i];
-      var d = i - t;
-      var side = i % 2 === 0 ? -1 : 1;
+      var rel = i / n - tNorm;
+      rel -= Math.round(rel);            /* 环形取最短方向，范围 [-0.5, 0.5) */
+      var u = rel * m.spread;
+      var a = Math.abs(u);
+      var near = a > 1 ? 1 : a;
 
-      var z = -d * gapZ;
-      /* 越靠近机位越往外让位，模拟从身边掠过 */
-      var slide = d < 0.45 ? Math.min(0.45 - d, 0.8) : 0;
-      /* 走到尽头时把最后一幅拉回画面中间，收尾更稳 */
-      var endPull = p > 0.84 ? 1 - 0.62 * Math.min((p - 0.84) / 0.16, 1) : 1;
-      var x = side * stageW * (spreadX + 1.0 * slide) * endPull;
-      var y = (i % 4 < 2 ? -1 : 1) * 22;
-      var rotY = side * -10 * endPull;
+      /* 正中最远、两侧最近：越靠边越贴近镜头，画面自然变大 */
+      var z = -(m.zFar - (m.zFar - m.zNear) * Math.pow(near, 1.55));
+      var x = u * m.halfW;
+      var rot = -Math.sign(u) * 34 * Math.pow(near, 1.12);
 
-      var op;
-      if (d >= 3.3) op = 0;
-      else if (d > 2.5) op = (3.3 - d) / 0.8;      // 远处渐显
-      else if (d >= 0.55) op = 1;
-      else if (d > 0.05) op = (d - 0.05) / 0.5;    // 掠过身边时淡出
-      else op = 0;
+      /* 贴边时淡出，画框从镜头前"走过" */
+      var op = 1;
+      if (a > 1.25) op = clamp01((1.65 - a) / 0.4);
+      if (a > 0.1) op *= 1 - 0.08 * Math.min((a - 0.1) / 1.15, 1);
 
-      /* 越远越淡，远处的画框退成背景，不和最前面那张抢 */
-      if (op > 0 && d > 0.8) {
-        var farFade = 1 - 0.45 * Math.min((d - 0.8) / 1.6, 1);
-        op *= farFade;
-      }
-
-      /* 完全不可见的卡片：固定到远处并隐藏，避免 z 越过相机平面后矩阵爆炸 */
-      if (op < 0.01) {
+      if (op < 0.02) {
         card.style.opacity = "0";
         card.style.visibility = "hidden";
-        card.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,-2600px)";
         card.style.pointerEvents = "none";
         card.setAttribute("aria-hidden", "true");
         card.setAttribute("tabindex", "-1");
@@ -405,21 +414,16 @@
       }
 
       card.style.visibility = "visible";
+      card.style.pointerEvents = "auto";
       card.style.transform =
-        "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px," + z.toFixed(1) + "px) rotateY(" + rotY + "deg)";
+        "translate(-50%,-50%) translate3d(" +
+        x.toFixed(1) + "px," + m.y.toFixed(1) + "px," + z.toFixed(1) + "px) rotateY(" +
+        rot.toFixed(2) + "deg)";
       card.style.opacity = op.toFixed(3);
+      card.setAttribute("aria-hidden", "false");
+      card.removeAttribute("tabindex");
 
-      var interactive = op > 0.55;
-      card.style.pointerEvents = interactive ? "auto" : "none";
-      card.setAttribute("aria-hidden", interactive ? "false" : "true");
-      if (interactive) card.removeAttribute("tabindex");
-      else card.setAttribute("tabindex", "-1");
-
-      /* 只有最靠前、且稳稳在画面里的那幅显示标题 */
-      if (op > 0.7) {
-        var score = Math.abs(d - 0.75);
-        if (score < heroScore) { heroScore = score; heroIndex = i; }
-      }
+      if (a < heroScore) { heroScore = a; heroIndex = i; }
     }
 
     for (var j = 0; j < n; j++) {
@@ -427,13 +431,85 @@
     }
 
     if (corridorIndexEl) {
-      /* 序号跟着「最靠前那一幅」走 */
       var shown = heroIndex >= 0 ? heroIndex + 1 : 1;
       if (shown < 1) shown = 1;
       if (shown > n) shown = n;
-      corridorIndexEl.textContent = pad2(shown);
+      var label = pad2(shown);
+      if (corridorIndexEl.textContent !== label) corridorIndexEl.textContent = label;
     }
-    if (corridorHint) corridorHint.classList.toggle("is-gone", p > 0.05);
+
+    if (corridorTitleEl) {
+      var heroWork = heroIndex >= 0 ? findWork(corridorCards[heroIndex].getAttribute("data-work")) : null;
+      var nextTitle = heroWork ? heroWork.title : "—";
+      if (corridorTitleEl.textContent !== nextTitle) corridorTitleEl.textContent = nextTitle;
+    }
+  }
+
+  /* 键盘 Enter / 空格：打开正中那件作品 */
+  function openCorridorHero() {
+    if (!corridorOn || !corridorCards.length) return;
+    var hero = corridorScene ? $(".work-card.is-hero", corridorScene) : null;
+    if (!hero) return;
+    var w = findWork(hero.getAttribute("data-work"));
+    if (w) openModal(w);
+  }
+
+  /* ↑↓ / ←→ 逐件切换，并把滚动精确落到对应位置 */
+  function corridorStep(dir) {
+    if (!corridorOn || !corridorCards.length || !corridorTrack) return;
+    var n = corridorCards.length;
+    if (n < 2) return;
+    var vh = window.innerHeight;
+    var scrollable = corridorTrack.offsetHeight - vh;
+    if (scrollable <= 0) return;
+    var rect = corridorTrack.getBoundingClientRect();
+    var current = Math.round(clamp01(-rect.top / scrollable) * (n - 1));
+    var target = Math.max(0, Math.min(n - 1, current + dir));
+    var top = (rect.top + window.pageYOffset) + (target / (n - 1)) * scrollable;
+    window.scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" });
+  }
+
+  if (corridorPrevBtn) corridorPrevBtn.addEventListener("click", function () { corridorStep(-1); });
+  if (corridorNextBtn) corridorNextBtn.addEventListener("click", function () { corridorStep(1); });
+
+  /* 拖拽环游：横向拖动映射成页面纵向滚动 */
+  var galleryDrag = null;
+
+  function galleryDragRatio() {
+    var scrollable = corridorTrack ? corridorTrack.offsetHeight - window.innerHeight : 0;
+    var w = corridorStage ? corridorStage.clientWidth : 1000;
+    return scrollable / Math.max(760, w * 1.35);
+  }
+
+  if (corridorStage) {
+    corridorStage.addEventListener("pointerdown", function (e) {
+      if (!corridorOn) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var t = e.target;
+      if (t.closest && t.closest(".room-arrow, .works-switch, a")) return;
+      galleryDrag = { id: e.pointerId, x: e.clientX, scroll: window.pageYOffset, moved: false };
+    });
+
+    window.addEventListener("pointermove", function (e) {
+      if (!galleryDrag || e.pointerId !== galleryDrag.id) return;
+      var dx = e.clientX - galleryDrag.x;
+      if (!galleryDrag.moved && Math.abs(dx) > 6) {
+        galleryDrag.moved = true;
+        corridorStage.classList.add("is-dragging");
+      }
+      if (!galleryDrag.moved) return;
+      e.preventDefault();
+      window.scrollTo(0, Math.max(0, galleryDrag.scroll - dx * galleryDragRatio()));
+    }, { passive: false });
+
+    var endGalleryDrag = function (e) {
+      if (!galleryDrag || (e && e.pointerId !== galleryDrag.id)) return;
+      if (galleryDrag.moved) suppressClickUntil = Date.now() + 320;
+      galleryDrag = null;
+      corridorStage.classList.remove("is-dragging");
+    };
+    window.addEventListener("pointerup", endGalleryDrag);
+    window.addEventListener("pointercancel", endGalleryDrag);
   }
 
   function setWorksMode(mode, persist) {
@@ -445,35 +521,28 @@
     if (grid) grid.hidden = wantCorridor;
     if (corridor) corridor.hidden = !wantCorridor;
 
-    if (worksSwitch) {
-      var btns = $$(".ws-btn", worksSwitch);
-      for (var i = 0; i < btns.length; i++) {
-        btns[i].setAttribute("aria-pressed",
-          String(btns[i].getAttribute("data-mode-btn") === (wantCorridor ? "corridor" : "list")));
-      }
-    }
-
-    if (wantCorridor) {
-      /* 若已经滚过本区块顶部，切回来时把画廊拉回起点，免得直接落在走廊尽头 */
-      var head = worksSection.querySelector(".section-head");
-      var top = (head ? head.getBoundingClientRect().bottom : worksSection.getBoundingClientRect().top) + window.pageYOffset;
-      if (window.pageYOffset > top - 40) window.scrollTo(0, Math.max(0, top - 24));
-      frameCorridor();
-    }
+    $$(".ws-btn").forEach(function (btn) {
+      btn.setAttribute("aria-pressed",
+        String(btn.getAttribute("data-mode-btn") === (wantCorridor ? "corridor" : "list")));
+    });
 
     if (persist !== false) {
       try { localStorage.setItem(WORKS_MODE_KEY, wantCorridor ? "corridor" : "list"); } catch (e) {}
+      var top = worksSection.getBoundingClientRect().top + window.pageYOffset;
+      window.scrollTo(0, Math.max(0, top - (wantCorridor ? 0 : 32)));
     }
+
+    if (wantCorridor) frameCorridor();
   }
 
-  if (worksSwitch) {
-    worksSwitch.hidden = !canCorridor;
-    worksSwitch.addEventListener("click", function (e) {
+  worksSwitches.forEach(function (sw) {
+    sw.hidden = !canCorridor;
+    sw.addEventListener("click", function (e) {
       var btn = e.target.closest ? e.target.closest("[data-mode-btn]") : null;
       if (!btn) return;
       setWorksMode(btn.getAttribute("data-mode-btn"));
     });
-  }
+  });
 
   if (canCorridor) {
     var storedMode = "";
@@ -483,13 +552,29 @@
     setWorksMode("list", false);
   }
 
+  /* 只在走廊真的可见时才逐帧计算：离屏或标签页隐藏就停，省电省 CPU */
+  var corridorVisible = true;
+  if ("IntersectionObserver" in window && corridorTrack) {
+    var cObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        corridorVisible = en.isIntersecting;
+        if (corridorVisible) frameCorridor();
+      });
+    }, { threshold: 0 });
+    cObs.observe(corridorTrack);
+  }
+
   window.addEventListener("scroll", function () {
-    if (!corridorOn || corridorRaf) return;
+    if (!corridorOn || !corridorVisible || doc.hidden || corridorRaf) return;
     corridorRaf = window.requestAnimationFrame(function () {
       corridorRaf = 0;
       frameCorridor();
     });
   }, { passive: true });
+
+  doc.addEventListener("visibilitychange", function () {
+    if (!doc.hidden && corridorOn) frameCorridor();
+  });
 
   window.addEventListener("resize", function () {
     frameCorridor();
@@ -780,6 +865,8 @@
   if (worksSection) {
     /* 列表与画廊两种模式共用同一套卡片，事件挂在区块上 */
     worksSection.addEventListener("click", function (e) {
+      /* 刚拖拽过展厅，本次抬起不应该误开作品 */
+      if (Date.now() < suppressClickUntil) { e.preventDefault(); return; }
       var card = e.target.closest ? e.target.closest(".work-card") : null;
       if (!card) return;
       var w = findWork(card.getAttribute("data-work"));
@@ -796,7 +883,23 @@
   }
 
   doc.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeModal();
+    if (e.key === "Escape") { closeModal(); return; }
+
+    /* 走廊里的键盘导航：只在没开弹窗、且焦点不在表单/按钮上时生效 */
+    if (!corridorOn || !modal || !modal.hidden) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      corridorStep(1);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      corridorStep(-1);
+    } else if (e.key === "Enter" && e.target === doc.body) {
+      e.preventDefault();
+      openCorridorHero();
+    }
   });
 
   /* 深链接：#work=xxx；开发辅助：?open=xxx */

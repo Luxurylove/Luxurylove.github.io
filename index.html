@@ -24,7 +24,7 @@
 
 <div class="grain" aria-hidden="true"></div>
 
-<!-- 开发/截图辅助：?theme=light 强制亮色、?motion=off 直接显示全部内容、?scroll=0.5 打开即滚到指定比例、?open=作品id 直接打开详情。可保留，不影响正常访问。 -->
+<!-- 开发/截图辅助：?theme=light 强制亮色、?motion=off 直接显示全部内容、?scroll=0.5 打开即滚到指定比例、?walk=0.35 直接落到展厅进度、?open=作品id 直接打开详情。可保留，不影响正常访问。 -->
 <script>
 (function () {
   try {
@@ -39,6 +39,22 @@
       var go = function () { window.scrollTo(0, document.documentElement.scrollHeight * s); };
       window.addEventListener("load", function () { setTimeout(go, 60); });
     }
+    /* ?walk=0.35 直接落到弧形展厅的指定进度（截图 / 调试用） */
+    var walk = parseFloat(q.get("walk"));
+    if (!isNaN(walk)) {
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          var track = document.getElementById("corridorTrack");
+          if (!track) return;
+          var top = track.getBoundingClientRect().top + window.pageYOffset;
+          var scrollable = track.offsetHeight - window.innerHeight;
+          var prev = root.style.scrollBehavior;
+          root.style.scrollBehavior = "auto";
+          window.scrollTo(0, top + Math.max(0, Math.min(1, walk)) * Math.max(0, scrollable));
+          root.style.scrollBehavior = prev;
+        }, 300);
+      });
+    }
   } catch (e) {}
 })();
 </script>
@@ -46,7 +62,7 @@
 <!-- ================= 顶部导航 ================= -->
 <header class="site-header" id="siteHeader">
   <a class="brand" href="#top" aria-label="回到顶部">
-    <span class="brand-mark" aria-hidden="true">M</span>
+    <span class="brand-mark" aria-hidden="true">L</span>
     <span class="brand-name">LuxuryLove</span>
   </a>
 
@@ -68,57 +84,89 @@
 
 <main id="top">
 
-  <!-- ================= 首屏 ================= -->
-  <section class="hero" id="hero">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="hero-inner">
-      <p class="eyebrow reveal" data-reveal-delay="0">
-        <span class="dot" aria-hidden="true"></span>
-        <span id="eyebrowText">VR DEVELOPER / 3D SCENE / VIRTUAL EXHIBITION</span>
-      </p>
-
-      <h1 class="hero-title">
-        <span class="line reveal" data-reveal-delay="80">
-          <em class="hero-name" id="heroName">LuxuryLove</em>
-        </span>
-        <span class="line line-cn reveal" data-reveal-delay="180" id="heroCn">虚拟现实 · 三维叙事</span>
-      </h1>
-
-      <p class="hero-lede reveal" data-reveal-delay="280" id="heroTagline">
-        用 Unity 搭建可漫游的世界，把文化、历史与想象装进虚拟现场。
-      </p>
-
-      <div class="hero-actions reveal" data-reveal-delay="380">
-        <a class="btn btn-primary" href="#works">
-          <span>查看作品</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg>
-        </a>
-        <a class="btn btn-ghost" href="#contact">
-          <span>联系我</span>
-        </a>
-      </div>
-
-      <div class="hero-meta reveal" data-reveal-delay="460">
-        <div class="meta-item">
-          <span class="meta-num" id="workCount">03</span>
-          <span class="meta-label">精选作品</span>
-        </div>
-        <div class="meta-divider" aria-hidden="true"></div>
-        <div class="meta-item">
-          <span class="meta-num">Unity</span>
-          <span class="meta-label">核心技术栈</span>
-        </div>
-        <div class="meta-divider" aria-hidden="true"></div>
-        <div class="meta-item">
-          <span class="meta-num" id="yearRange">2023—26</span>
-          <span class="meta-label">创作年份</span>
-        </div>
-      </div>
+  <!-- ================= 作品 · 首屏弧形展厅 ================= -->
+  <section class="section works" id="works" data-works-mode="list">
+    <!-- 列表 / 手机模式下的紧凑首屏 -->
+    <div class="works-intro">
+      <p class="works-intro-kicker">PORTFOLIO · VR / UNITY · FULL-STACK</p>
+      <h1 class="works-intro-name">LuxuryLove</h1>
+      <p class="works-intro-cn">虚拟现实 · 三维叙事 · 全栈开发</p>
+      <p class="works-intro-lede">用 Unity 搭建可漫游的世界，也用代码把重复的事交还给系统。</p>
     </div>
 
-    <div class="scroll-hint" aria-hidden="true">
-      <span id="scrollHintText">向下滚动 · 查看作品</span>
-      <span class="scroll-line"></span>
+    <div class="section-head works-head">
+      <div>
+        <p class="section-kicker reveal"><span>01</span> Selected Works</p>
+        <h2 class="section-title reveal">精选作品</h2>
+      </div>
+      <p class="section-note reveal">点击任意作品查看详细介绍与成片视频；带「AI 协作」标记的作品，详见 AI 工作流。</p>
+    </div>
+
+    <div class="works-switch works-switch-flat" id="worksSwitch" role="group" aria-label="作品浏览方式" hidden>
+      <button type="button" class="ws-btn" data-mode-btn="corridor" aria-pressed="false">GALLERY</button>
+      <button type="button" class="ws-btn" data-mode-btn="list" aria-pressed="true">LIST</button>
+    </div>
+
+    <!-- 列表模式 -->
+    <div class="works-grid" id="worksGrid">
+      <!-- 由 main.js 根据 data.js 生成 -->
+    </div>
+
+    <!-- 画廊模式：一整面弧形墙，滚动 / 拖拽环游 -->
+    <div class="corridor" id="worksCorridor" hidden>
+      <div class="corridor-track" id="corridorTrack">
+        <div class="corridor-stage" id="corridorStage">
+
+          <div class="room" aria-hidden="true">
+            <div class="room-floor"></div>
+            <div class="room-shade"></div>
+          </div>
+
+          <div class="corridor-scene" id="corridorScene"></div>
+
+          <div class="room-now">
+            <span class="room-now-idx"><b id="corridorIndex">01</b><i>/</i><span id="corridorTotal">06</span></span>
+            <span class="room-now-title" id="corridorTitle">—</span>
+          </div>
+
+          <div class="room-arrows">
+            <button class="room-arrow" id="corridorPrev" type="button" aria-label="上一件作品">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </button>
+            <button class="room-arrow" id="corridorNext" type="button" aria-label="下一件作品">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+
+          <div class="room-billboard">
+            <p class="room-kicker">YOU ARE WALKING PAST · SELECTED WORKS</p>
+            <h1 class="room-title" id="roomTitle">LuxuryLove</h1>
+            <p class="room-sub" id="heroCn">虚拟现实 · 三维叙事 · 全栈开发</p>
+            <p class="room-lede" id="heroTagline">用 Unity 搭建可漫游的世界，也用代码把重复的事交还给系统。</p>
+            <div class="room-meta">
+              <span><b id="workCount">06</b> 精选作品</span>
+              <span class="room-meta-sep" aria-hidden="true"></span>
+              <span>Unity · 核心技术栈</span>
+              <span class="room-meta-sep" aria-hidden="true"></span>
+              <span><b id="yearRange">2023—26</b> 创作年份</span>
+              <a class="room-enter" href="#about">关于我 <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+
+          <div class="room-tools">
+            <p class="room-guide">
+              <span>SCROLL OR DRAG TO WALK ROUND</span>
+              <span>滚动 / 拖拽 · 环游展厅</span>
+              <span>点击画作 · 查看详情</span>
+            </p>
+            <div class="works-switch works-switch-room" id="worksSwitchRoom" role="group" aria-label="作品浏览方式">
+              <button type="button" class="ws-btn" data-mode-btn="corridor" aria-pressed="true">GALLERY</button>
+              <button type="button" class="ws-btn" data-mode-btn="list" aria-pressed="false">LIST</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </div>
   </section>
 
@@ -129,40 +177,6 @@
       <span>VR 漫游</span><i>✳</i><span>UNITY</span><i>✳</i><span>虚拟展陈</span><i>✳</i><span>3D SCENE</span><i>✳</i><span>古画三维化</span><i>✳</i><span>REAL-TIME</span><i>✳</i>
     </div>
   </div>
-
-  <!-- ================= 作品 ================= -->
-  <section class="section works" id="works" data-works-mode="list">
-    <div class="section-head">
-      <div>
-        <p class="section-kicker reveal"><span>01</span> Selected Works</p>
-        <h2 class="section-title reveal">精选作品</h2>
-      </div>
-      <p class="section-note reveal">点击任意作品查看详细介绍与成片视频；带「AI 协作」标记的作品，详见 AI 工作流。</p>
-    </div>
-
-    <div class="works-switch" id="worksSwitch" role="group" aria-label="作品浏览方式" hidden>
-      <button type="button" class="ws-btn" data-mode-btn="corridor" aria-pressed="false">画廊</button>
-      <button type="button" class="ws-btn" data-mode-btn="list" aria-pressed="true">列表</button>
-    </div>
-
-    <!-- 列表模式 -->
-    <div class="works-grid" id="worksGrid">
-      <!-- 由 main.js 根据 data.js 生成 -->
-    </div>
-
-    <!-- 画廊模式：滚动驱动，画框从两侧掠过 -->
-    <div class="corridor" id="worksCorridor" hidden>
-      <div class="corridor-track" id="corridorTrack">
-        <div class="corridor-stage" id="corridorStage">
-          <div class="corridor-scene" id="corridorScene"></div>
-          <p class="corridor-hint" id="corridorHint" aria-hidden="true">继续下滑 · 画框依次掠过</p>
-          <p class="corridor-count" aria-hidden="true">
-            <span id="corridorIndex">01</span><i>/</i><span id="corridorTotal">05</span>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- ================= 能力 ================= -->
   <section class="section skills" id="skills">
@@ -254,7 +268,7 @@
 <!-- ================= 页脚 ================= -->
 <footer class="site-footer">
   <div class="footer-left">
-    <span class="brand-mark small" aria-hidden="true">M</span>
+    <span class="brand-mark small" aria-hidden="true">L</span>
     <span>© <span id="year">2026</span> LuxuryLove. 保留所有权利。</span>
   </div>
   <div class="footer-right">
