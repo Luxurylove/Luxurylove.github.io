@@ -2430,7 +2430,7 @@ html[data-theme="light"] .media-fallback { background: #14132a; }
   inset: auto;
   left: 50%;
   top: 50%;
-  width: clamp(280px, 27vw, 440px);
+  width: clamp(240px, 26vw, 420px);
   height: auto;
   margin: 0;
   padding: 0;
@@ -2451,7 +2451,7 @@ html[data-theme="light"] .media-fallback { background: #14132a; }
 .corridor .work-card:nth-child(even) { margin-top: 0; }
 
 .corridor .work-cover {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 16 / 10;
   display: block;
   overflow: hidden;
   padding: 0;
@@ -2639,7 +2639,7 @@ html[data-theme="dark"] .corridor .work-card:hover .work-cover {
 .works-switch-room .ws-btn { font-size: 10.5px; padding: 6px 16px; }
 
 @media (max-width: 1180px) {
-  .corridor .work-card { width: clamp(190px, 25vw, 300px); }
+  .corridor .work-card { width: clamp(220px, 28vw, 340px); }
   .room-title { font-size: clamp(42px, 8.4vw, 110px); }
 }
 @media (max-width: 900px), (prefers-reduced-motion: reduce) {

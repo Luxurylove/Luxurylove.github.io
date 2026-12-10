@@ -363,7 +363,7 @@
       halfW: Math.min(w * (w < 1200 ? 0.27 : 0.31), 600),
       zFar: Math.min(3300, Math.max(1700, w * 1.95)),
       zNear: Math.min(720, Math.max(480, w * 0.42)),
-      y: -Math.max(20, h * 0.085)
+      y: -Math.max(20, h * 0.08)
     };
   }
 
