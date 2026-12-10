@@ -360,10 +360,10 @@
       w: w,
       h: h,
       spread: 4.6,
-      halfW: Math.min(w * (w < 1200 ? 0.27 : 0.31), 600),
-      zFar: Math.min(3300, Math.max(1700, w * 1.95)),
-      zNear: Math.min(720, Math.max(480, w * 0.42)),
-      y: -Math.max(20, h * 0.08)
+      halfW: Math.min(w * 0.8, 1500),
+      zFocus: Math.min(260, Math.max(140, w * 0.12)),
+      zBack: Math.min(3000, Math.max(1800, w * 1.6)),
+      y: -Math.max(16, h * 0.04)
     };
   }
 
@@ -388,17 +388,18 @@
       rel -= Math.round(rel);            /* 环形取最短方向，范围 [-0.5, 0.5) */
       var u = rel * m.spread;
       var a = Math.abs(u);
-      var near = a > 1 ? 1 : a;
+      var near = Math.min(a, 1.4);
 
-      /* 正中最远、两侧最近：越靠边越贴近镜头，画面自然变大 */
-      var z = -(m.zFar - (m.zFar - m.zNear) * Math.pow(near, 1.55));
+      /* 正中贴镜头放大成主角，两侧退到后景作陪衬 */
+      var z = -(m.zFocus + (m.zBack - m.zFocus) * Math.pow(near, 1.3));
       var x = u * m.halfW;
-      var rot = -Math.sign(u) * 34 * Math.pow(near, 1.12);
+      var rot = -Math.sign(u) * 30 * Math.pow(near, 1.12);
+      var focusScale = 1 + 0.5 * Math.pow(1 - Math.min(a, 1), 3);
 
-      /* 贴边才淡出，画框从镜头前"走过"；整面墙保持明亮，像视频里挂满画 */
+      /* 两侧轻微压暗，贴边才淡出 */
       var op = 1;
-      if (a > 1.5) op = clamp01((1.9 - a) / 0.4);
-      if (a > 0.1) op *= 1 - 0.08 * Math.min((a - 0.1) / 1.4, 1);
+      if (a > 0.04) op = clamp01(1 - (a - 0.04) * 0.2);
+      if (a > 1.5) op *= clamp01((1.9 - a) / 0.4);
 
       if (op < 0.02) {
         card.style.opacity = "0";
@@ -414,7 +415,7 @@
       card.style.transform =
         "translate(-50%,-50%) translate3d(" +
         x.toFixed(1) + "px," + m.y.toFixed(1) + "px," + z.toFixed(1) + "px) rotateY(" +
-        rot.toFixed(2) + "deg)";
+        rot.toFixed(2) + "deg) scale(" + focusScale.toFixed(3) + ")";
       card.style.opacity = op.toFixed(3);
       card.setAttribute("aria-hidden", "false");
       card.removeAttribute("tabindex");

@@ -2430,7 +2430,7 @@ html[data-theme="light"] .media-fallback { background: #14132a; }
   inset: auto;
   left: 50%;
   top: 50%;
-  width: clamp(240px, 26vw, 420px);
+  width: clamp(260px, 30vw, 480px);
   height: auto;
   margin: 0;
   padding: 0;
@@ -2746,4 +2746,17 @@ html[data-theme="dark"] .works-grid .work-index {
   color: var(--accent);
   border-color: rgba(217, 178, 124, 0.5);
   background: rgba(10, 9, 7, 0.65);
+}
+
+/* 正中主角：更强的投影与光晕，让它从墙面浮出来 */
+.corridor .work-card.is-hero .work-cover {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 46px 84px -34px rgba(74, 56, 28, 0.5);
+}
+html[data-theme="dark"] .corridor .work-card.is-hero .work-cover {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 0 70px -18px rgba(217, 178, 124, 0.4),
+    0 48px 86px -34px rgba(0, 0, 0, 1);
 }
